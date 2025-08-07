@@ -66,15 +66,93 @@ Coze Studio 的后端采用 Golang 开发，前端使用 React + TypeScript，�
          * **id**：Coze Studio 中的模型 ID，由开发者自行定义，必须是非 0 的整数，且全局唯一。模型上线后请勿修改模型 id 。
          * **meta.conn_config.api_key**：模型服务的 API Key，在本示例中为火山方舟的 API Key，获取方式可参考[获取火山方舟 API Key](https://www.volcengine.com/docs/82379/1541594)。
          * **meta.conn_config.model**：模型服务的 model ID，在本示例中为火山方舟 doubao-seed-1.6 模型接入点的 Endpoint ID，获取方式可参考[获取 Endpoint ID](https://www.volcengine.com/docs/82379/1099522)。
-3. 部署并启动服务。
+3. 构建前端应用（首次部署需要）。
+   ```Bash
+   # 构建前端
+   ./scripts/build_fe.sh
+   ```
+   
+4. 部署并启动服务。
    首次部署并启动 Coze Studio 需要拉取镜像、构建本地镜像，可能耗时较久，请耐心等待。部署过程中，你会看到以下日志信息。如果看到提示 "Container coze-server Started"，表示 Coze Studio 服务已成功启动。 
    ```Bash
    # 启动服务
    cd docker
    cp .env.example .env
+   # 修改 .env 文件中的配置，特别是 Elasticsearch 地址需要添加 http:// 前缀
    docker compose --profile "*" up -d
    ```
-4. 启动服务后，通过浏览器访问 `http://localhost:8888/` 即可打开 Coze Studio。
+
+5. 启动服务后，通过浏览器访问 `http://localhost:8888/` 即可打开 Coze Studio。
+
+## 服务管理
+
+### 停止和启动服务
+
+在 `docker` 目录下提供了便捷的管理脚本，用于控制 Coze Studio 服务：
+
+#### 停止服务
+```bash
+cd docker
+./coze-stop.sh
+```
+此命令将停止所有 Coze Studio 相关的容器，但不会删除容器和数据。
+
+#### 启动服务
+```bash
+cd docker
+./coze-start.sh
+```
+此命令将启动之前停止的容器，服务将恢复到停止前的状态。
+
+#### 重启服务
+```bash
+cd docker
+./coze-restart.sh
+```
+此命令将先停止所有服务，然后重新启动。
+
+#### 查看服务状态
+```bash
+cd docker
+./coze-status.sh
+```
+此命令将显示所有 Coze Studio 服务的运行状态、资源使用情况等信息。
+
+#### 查看服务日志
+```bash
+cd docker
+./coze-logs.sh              # 查看主服务日志
+./coze-logs.sh all          # 查看所有服务日志
+./coze-logs.sh coze-mysql   # 查看特定服务日志
+./coze-logs.sh coze-server 100  # 查看最后100行日志
+```
+
+#### 完全重新部署
+如果需要从头开始部署或遇到问题需要重置：
+```bash
+cd docker
+./coze-full-start.sh
+```
+此命令将删除现有容器并重新创建所有服务。
+
+> **注意**：首次部署后，建议使用 `coze-start.sh` 和 `coze-stop.sh` 进行日常的服务管理，这样可以保留数据和配置。
+
+### 常见问题
+
+#### 前端显示 "Cannot open requested path"
+- 确保已运行 `./scripts/build_fe.sh` 构建前端
+- 检查 `backend/static` 目录是否包含前端文件
+- 重启 coze-server 容器：`docker restart coze-server`
+
+#### API 返回 500 错误
+- 检查 Elasticsearch 配置，确保 ES_ADDR 包含 `http://` 前缀
+- 查看日志：`./coze-logs.sh coze-server`
+- 确保所有依赖服务（MySQL、Redis、Elasticsearch、Milvus、NSQ）都在运行
+
+#### 服务无法启动
+- 检查 Docker Desktop 是否正在运行
+- 确保端口未被占用（8888、3306、6379、9200、9000等）
+- 查看 Docker 日志：`docker logs coze-server`
 
 ## 开发指南
 
