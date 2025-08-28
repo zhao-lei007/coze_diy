@@ -528,6 +528,29 @@ services:
       - coze-network
     restart: 'no'
 
+  dataagent:
+    build:
+      context: ../dataagent
+      dockerfile: Dockerfile
+    container_name: coze-dataagent
+    profiles: ['run-server', 'dataagent']
+    env_file: *env_file
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - coze-network
+    ports:
+      - '8000:8000'
+    volumes:
+      - ../dataagent:/app
+    healthcheck:
+      test: ['CMD', 'curl', '-f', '-k', 'https://localhost:8000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--ssl-keyfile", "/app/key.pem", "--ssl-certfile", "/app/cert.pem", "--reload"]
+
   coze-server:
     build:
       context: ../

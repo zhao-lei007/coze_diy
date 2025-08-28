@@ -59,3 +59,10 @@ CLAUDE.md
 
 # 清理脚本（包含敏感信息）
 clean_sensitive_data.sh
+
+
+# Local docker env files (ignore)
+docker/.env*
+
+# Local dataagent TLS keys (ignore)
+dataagent/*.pem

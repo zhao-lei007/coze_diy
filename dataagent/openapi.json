@@ -1,0 +1,794 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "\u6570\u636e\u5206\u6790\u667a\u80fd\u4f53 API",
+    "description": "\u4e3a Coze \u5e73\u53f0\u63d0\u4f9b\u6570\u636e\u5206\u6790\u670d\u52a1\u7684 FastAPI \u540e\u7aef",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://coze-dataagent:8000",
+      "description": "Docker \u5185\u90e8\u7f51\u7edc HTTPS \u901a\u4fe1"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "description": "\u6839\u8def\u5f84\u5065\u5eb7\u68c0\u67e5",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "\u5065\u5eb7\u68c0\u67e5\u7aef\u70b9",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/upload": {
+      "post": {
+        "summary": "Upload File",
+        "description": "\u4e0a\u4f20\u6570\u636e\u6587\u4ef6\n\u652f\u6301\u683c\u5f0f\uff1aCSV/TSV\u3001XLSX\u3001JSON/NDJSON\u3001Parquet\u3001ZIP/GZ",
+        "operationId": "upload_file_upload_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filename": { "type": "string", "description": "文件名" },
+                  "file_base64": {
+                    "type": "string",
+                    "description": "base64 编码的文件内容"
+                  },
+                  "file_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "文件下载 URL"
+                  }
+                },
+                "required": ["filename"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/query/sql": {
+      "post": {
+        "summary": "Execute Sql Query",
+        "description": "\u6267\u884c SQL \u67e5\u8be2",
+        "operationId": "execute_sql_query_query_sql_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SQLQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/query/declarative": {
+      "post": {
+        "summary": "Execute Declarative Operations",
+        "description": "\u6267\u884c\u58f0\u660e\u5f0f\u64cd\u4f5c",
+        "operationId": "execute_declarative_operations_query_declarative_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chart/generate": {
+      "post": {
+        "summary": "Generate Chart",
+        "description": "\u751f\u6210\u56fe\u8868",
+        "operationId": "generate_chart_chart_generate_post",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "操作是否成功"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "响应消息"
+                    }
+                  },
+                  "required": ["success", "message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chart/suggestions/{file_id}": {
+      "get": {
+        "summary": "Get Chart Suggestions",
+        "description": "\u83b7\u53d6\u56fe\u8868\u5efa\u8bae",
+        "operationId": "get_chart_suggestions_chart_suggestions__file_id__get",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "删除是否成功"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "响应消息"
+                    }
+                  },
+                  "required": ["success", "message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/generate": {
+      "post": {
+        "summary": "Generate Report",
+        "description": "\u751f\u6210\u5206\u6790\u62a5\u544a",
+        "operationId": "generate_report_report_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files": {
+      "get": {
+        "summary": "List Uploaded Files",
+        "description": "\u5217\u51fa\u5df2\u4e0a\u4f20\u7684\u6587\u4ef6",
+        "operationId": "list_uploaded_files_files_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file_id": {
+                            "type": "string",
+                            "description": "文件ID"
+                          },
+                          "filename": {
+                            "type": "string",
+                            "description": "文件名"
+                          }
+                        }
+                      },
+                      "description": "文件列表"
+                    }
+                  },
+                  "required": ["files"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/{file_id}": {
+      "delete": {
+        "summary": "Delete File",
+        "description": "\u5220\u9664\u4e0a\u4f20\u7684\u6587\u4ef6",
+        "operationId": "delete_file_files__file_id__delete",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "file_id": {
+                      "type": "string",
+                      "description": "文件ID"
+                    },
+                    "filename": {
+                      "type": "string",
+                      "description": "文件名"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "description": "文件大小"
+                    },
+                    "upload_time": {
+                      "type": "string",
+                      "description": "上传时间"
+                    }
+                  },
+                  "required": ["file_id", "filename"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id",
+            "description": "\u6587\u4ef6ID"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/DeclarativeOperation"
+            },
+            "type": "array",
+            "title": "Operations",
+            "description": "\u64cd\u4f5c\u5217\u8868"
+          }
+        },
+        "type": "object",
+        "required": ["file_id", "operations"],
+        "title": "AnalysisRequest",
+        "description": "\u5206\u6790\u8bf7\u6c42"
+      },
+      "AnalysisResult": {
+        "properties": {
+          "data": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "\u7ed3\u679c\u6570\u636e"
+          },
+          "charts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Charts",
+            "description": "\u56fe\u8868\u6570\u636eURI\u5217\u8868"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "\u7ed3\u679c\u6458\u8981"
+          }
+        },
+        "type": "object",
+        "required": ["data", "summary"],
+        "title": "AnalysisResult",
+        "description": "\u5206\u6790\u7ed3\u679c"
+      },
+      "Body_upload_file_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": ["file"],
+        "title": "Body_upload_file_upload_post"
+      },
+      "ChartConfig": {
+        "properties": {
+          "chart_type": {
+            "type": "string",
+            "title": "Chart Type",
+            "description": "\u56fe\u8868\u7c7b\u578b"
+          },
+          "x_column": {
+            "type": "string",
+            "nullable": true
+          },
+          "y_column": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width",
+            "description": "\u56fe\u8868\u5bbd\u5ea6",
+            "default": 800
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height",
+            "description": "\u56fe\u8868\u9ad8\u5ea6",
+            "default": 600
+          }
+        },
+        "type": "object",
+        "required": ["chart_type"],
+        "title": "ChartConfig",
+        "description": "\u56fe\u8868\u914d\u7f6e"
+      },
+      "ColumnInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "\u5217\u540d"
+          },
+          "data_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataType"
+              }
+            ],
+            "description": "\u6570\u636e\u7c7b\u578b"
+          },
+          "null_count": {
+            "type": "integer",
+            "title": "Null Count",
+            "description": "\u7a7a\u503c\u6570\u91cf"
+          },
+          "unique_count": {
+            "type": "integer",
+            "title": "Unique Count",
+            "description": "\u552f\u4e00\u503c\u6570\u91cf"
+          },
+          "sample_values": {
+            "items": {},
+            "type": "array",
+            "title": "Sample Values",
+            "description": "\u6837\u672c\u503c"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "data_type",
+          "null_count",
+          "unique_count",
+          "sample_values"
+        ],
+        "title": "ColumnInfo",
+        "description": "\u5217\u4fe1\u606f"
+      },
+      "DataSchema": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnInfo"
+            },
+            "type": "array",
+            "title": "Columns",
+            "description": "\u5217\u4fe1\u606f\u5217\u8868"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count",
+            "description": "\u603b\u884c\u6570"
+          },
+          "file_size": {
+            "type": "integer",
+            "title": "File Size",
+            "description": "\u6587\u4ef6\u5927\u5c0f\uff08\u5b57\u8282\uff09"
+          }
+        },
+        "type": "object",
+        "required": ["columns", "row_count", "file_size"],
+        "title": "DataSchema",
+        "description": "\u6570\u636e\u6a21\u5f0f"
+      },
+      "DataType": {
+        "type": "string",
+        "enum": ["integer", "float", "string", "boolean", "datetime", "object"],
+        "title": "DataType",
+        "description": "\u6570\u636e\u7c7b\u578b\u679a\u4e3e"
+      },
+      "DeclarativeOperation": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "title": "Operation",
+            "description": "\u64cd\u4f5c\u7c7b\u578b"
+          },
+          "parameters": {
+            "type": "object",
+            "title": "Parameters",
+            "description": "\u64cd\u4f5c\u53c2\u6570"
+          }
+        },
+        "type": "object",
+        "required": ["operation", "parameters"],
+        "title": "DeclarativeOperation",
+        "description": "\u58f0\u660e\u5f0f\u64cd\u4f5c"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "\u670d\u52a1\u72b6\u6001"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "\u670d\u52a1\u7248\u672c"
+          }
+        },
+        "type": "object",
+        "required": ["status", "version"],
+        "title": "HealthResponse",
+        "description": "\u5065\u5eb7\u68c0\u67e5\u54cd\u5e94"
+      },
+      "ReportRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id",
+            "description": "\u6587\u4ef6ID"
+          },
+          "analysis_type": {
+            "type": "string",
+            "title": "Analysis Type",
+            "description": "\u5206\u6790\u7c7b\u578b\uff1asql \u6216 declarative"
+          },
+          "query_or_operations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DeclarativeOperation"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Query Or Operations",
+            "description": "SQL\u67e5\u8be2\u6216\u58f0\u660e\u5f0f\u64cd\u4f5c"
+          },
+          "chart_configs": {
+            "items": {
+              "$ref": "#/components/schemas/ChartConfig"
+            },
+            "type": "array",
+            "title": "Chart Configs",
+            "description": "\u56fe\u8868\u914d\u7f6e"
+          }
+        },
+        "type": "object",
+        "required": ["file_id", "analysis_type", "query_or_operations"],
+        "title": "ReportRequest",
+        "description": "\u62a5\u544a\u751f\u6210\u8bf7\u6c42"
+      },
+      "ReportResponse": {
+        "properties": {
+          "report_markdown": {
+            "type": "string",
+            "title": "Report Markdown",
+            "description": "Markdown\u683c\u5f0f\u7684\u62a5\u544a"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id",
+            "description": "\u6587\u4ef6ID"
+          }
+        },
+        "type": "object",
+        "required": ["report_markdown", "file_id"],
+        "title": "ReportResponse",
+        "description": "\u62a5\u544a\u54cd\u5e94"
+      },
+      "SQLQueryRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id",
+            "description": "\u6587\u4ef6ID"
+          },
+          "sql": {
+            "type": "string",
+            "title": "Sql",
+            "description": "SQL\u67e5\u8be2\u8bed\u53e5"
+          }
+        },
+        "type": "object",
+        "required": ["file_id", "sql"],
+        "title": "SQLQueryRequest",
+        "description": "SQL\u67e5\u8be2\u8bf7\u6c42"
+      },
+      "StatisticalSummary": {
+        "properties": {
+          "column_name": {
+            "type": "string",
+            "title": "Column Name",
+            "description": "\u5217\u540d"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "\u975e\u7a7a\u503c\u6570\u91cf"
+          },
+          "mean": {
+            "type": "number",
+            "nullable": true
+          },
+          "std": {
+            "type": "number",
+            "nullable": true
+          },
+          "min_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Min Value",
+            "description": "\u6700\u5c0f\u503c",
+            "nullable": true
+          },
+          "max_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Max Value",
+            "description": "\u6700\u5927\u503c",
+            "nullable": true
+          },
+          "percentile_25": {
+            "type": "number",
+            "nullable": true
+          },
+          "percentile_50": {
+            "type": "number",
+            "nullable": true
+          },
+          "percentile_75": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": ["column_name", "count"],
+        "title": "StatisticalSummary",
+        "description": "\u7edf\u8ba1\u6458\u8981"
+      },
+      "UploadResponse": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id",
+            "description": "\u6587\u4ef6ID"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "description": "\u6587\u4ef6\u540d"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/DataSchema"
+          },
+          "statistics": {
+            "items": {
+              "$ref": "#/components/schemas/StatisticalSummary"
+            },
+            "type": "array",
+            "title": "Statistics",
+            "description": "\u7edf\u8ba1\u6458\u8981"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "\u5904\u7406\u6d88\u606f"
+          }
+        },
+        "type": "object",
+        "required": ["file_id", "filename", "schema", "statistics", "message"],
+        "title": "UploadResponse",
+        "description": "\u6587\u4ef6\u4e0a\u4f20\u54cd\u5e94"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
