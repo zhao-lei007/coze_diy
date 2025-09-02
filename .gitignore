@@ -66,3 +66,7 @@ docker/.env*
 
 # Local dataagent TLS keys (ignore)
 dataagent/*.pem
+
+# Python cache
+**/__pycache__/
+*.pyc
